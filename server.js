@@ -45,8 +45,9 @@ app.post("/webhook", express.raw({ type: "*/*", limit: "2mb" }), (req, res) => {
     return res.status(400).end();
   }
   if (!verifySignature(raw, req.headers, body)) {
+    // Trả 200 để Zalo kiểm tra được đường dẫn, nhưng không xử lý gì.
     console.warn("Chữ ký webhook không hợp lệ, bỏ qua.");
-    return res.status(401).end();
+    return res.status(200).json({ ok: true, ignored: true });
   }
   res.status(200).json({ ok: true }); // trả lời Zalo ngay, xử lý sau
   enqueue(() => handleEvent(body));
