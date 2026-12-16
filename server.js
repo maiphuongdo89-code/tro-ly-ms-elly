@@ -1,5 +1,7 @@
 // Trợ lý Ms Elly: nhận sự kiện từ Zalo OA, nhận xét video bài nói, ghi bài tập vào Google Sheet.
 import express from "express";
+import net from "node:net";
+import dns from "node:dns";
 import {
   verifySignature, sendGroupText, sendUserText, getUserDisplayName, permissionUrl, exchangeAuthCode,
 } from "./zalo.js";
@@ -10,6 +12,10 @@ import { downloadToTemp, prepareVideo, cleanup } from "./media.js";
 import { transcribe } from "./transcribe.js";
 import { writeFeedback } from "./feedback.js";
 import { ackMessage } from "./persona.js";
+
+// Kết nối tới máy chủ Zalo ở xa có thể chậm: ưu tiên IPv4 và cho mỗi lần thử kết nối đủ thời gian.
+dns.setDefaultResultOrder("ipv4first");
+net.setDefaultAutoSelectFamilyAttemptTimeout(5000);
 
 const app = express();
 const VERIFY = process.env.ZALO_SITE_VERIFICATION || "";

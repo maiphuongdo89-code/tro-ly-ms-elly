@@ -9,7 +9,17 @@ const run = promisify(execFile);
 
 export async function downloadToTemp(url, maxMb = Number(process.env.MAX_VIDEO_MB || 150)) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "elly-"));
-  const res = await fetch(url);
+  let res;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(url, { signal: AbortSignal.timeout(120000) });
+      break;
+    } catch (e) {
+      console.error(`Tải video lần ${attempt} lỗi:`, e.cause?.code || e.message);
+      if (attempt >= 3) throw e;
+      await new Promise((r) => setTimeout(r, 2000 * attempt));
+    }
+  }
   if (!res.ok) throw new Error(`Không tải được video (${res.status})`);
   const len = Number(res.headers.get("content-length") || 0);
   if (len && len > maxMb * 1024 * 1024) throw new Error(`Video quá lớn (${Math.round(len / 1048576)} MB)`);
