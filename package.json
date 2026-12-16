@@ -1,0 +1,17 @@
+{
+  "name": "tro-ly-ms-elly",
+  "version": "1.0.0",
+  "description": "Trợ lý Ms Elly: nhận xét video bài nói của học sinh trong nhóm Zalo OA và ghi bài tập vào Google Sheet",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "check": "node --check src/server.js && node src/selftest.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.21.0",
+    "express": "^4.21.2",
+    "googleapis": "^144.0.0"
+  }
+}
